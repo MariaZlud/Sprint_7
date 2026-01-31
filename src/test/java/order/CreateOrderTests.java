@@ -10,6 +10,7 @@ import org.junit.runners.Parameterized;
 
 import java.util.Arrays;
 import java.util.Collection;
+import static org.apache.http.HttpStatus.*;
 
 import static org.hamcrest.CoreMatchers.notNullValue;
 
@@ -23,7 +24,7 @@ public class CreateOrderTests {
     }
     String track;
 
-    @Parameterized.Parameters
+    @Parameterized.Parameters(name = "Цвета заказа: {0}")
     public static Collection<Object[]>getColor() {
         return Arrays.asList(new Object[][] {
                 {new String[]{"BLACK"}},
@@ -41,7 +42,7 @@ public class CreateOrderTests {
         order.setColor(color);
         Response response = OrderSteps.createOrder(order);
         track = response.then().extract().body().path("track").toString();
-        response.then().log().all().assertThat().statusCode(201)
+        response.then().log().all().assertThat().statusCode(SC_CREATED)
                 .and().assertThat().body("track", notNullValue());
     }
 

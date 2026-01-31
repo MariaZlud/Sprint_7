@@ -7,6 +7,7 @@ import io.restassured.response.ValidatableResponse;
 import org.junit.Test;
 
 import static courier.DataTestCourier.NOT_EXIST_ID_COURIER;
+import static org.apache.http.HttpStatus.*;
 import static org.hamcrest.CoreMatchers.equalTo;
 
 @DisplayName("Checking the courier's deletion")
@@ -21,10 +22,10 @@ public class DeleteCourierTests {
         Steps.createCourier(courier);
         courierId = Steps.getIdCourier(courier);
         ValidatableResponse validatableResponse = Steps.deleteCourier(courierId);
-        validatableResponse.log().all().assertThat().statusCode(200)
+        validatableResponse.log().all().assertThat().statusCode(SC_OK)
                 .and().body("ok", equalTo(true));
         Response response = Steps.loginCourier(courier);
-        response.then().log().all().assertThat().statusCode(404)
+        response.then().log().all().assertThat().statusCode(SC_NOT_FOUND)
                 .and().body("message", equalTo("Учетная запись не найдена"));
     }
 
@@ -33,7 +34,7 @@ public class DeleteCourierTests {
     @Description("Return 400 Bad Request and \"message\":  \"Недостаточно данных для удаления курьера\"")
     public void deleteCourierWithoutIdTest() {
         ValidatableResponse validatableResponse = Steps.deleteCourierWithoutId();
-        validatableResponse.log().all().assertThat().statusCode(400)
+        validatableResponse.log().all().assertThat().statusCode(SC_BAD_REQUEST)
                 .and().body("message", equalTo("Недостаточно данных для удаления курьера"));
     }
 
@@ -43,7 +44,7 @@ public class DeleteCourierTests {
     public void deleteCourierWithNotExistsId() {
         courierId = NOT_EXIST_ID_COURIER;
         ValidatableResponse validatableResponse =Steps.deleteCourier(courierId);
-        validatableResponse.log().all().assertThat().statusCode(404)
+        validatableResponse.log().all().assertThat().statusCode(SC_NOT_FOUND)
                 .and().body("message", equalTo("Курьера с таким id нет."));
     }
 }

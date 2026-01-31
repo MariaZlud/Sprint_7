@@ -4,25 +4,33 @@ import io.qameta.allure.Description;
 import io.qameta.allure.junit4.DisplayName;
 import io.restassured.response.Response;
 import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
 
 import static courier.DataTestCourier.NOT_EXIST_LOGIN;
 import static courier.DataTestCourier.NOT_EXIST_PASSWORD;
+import static org.apache.http.HttpStatus.*;
 import static org.hamcrest.CoreMatchers.*;
 
 @DisplayName("Checking the courier's authorization")
 public class LoginCourierTests {
-    Courier courier = Steps.dataCourier();
     String courierId;
+    Courier courier;
+
+    @Before
+    public void setUp() {
+        courier = Steps.dataCourier();
+        Steps.createCourier(courier);
+        courierId = Steps.getIdCourier(courier);
+    }
 
     @Test
     @DisplayName("Successful courier authorization")
     @Description("Return 200 OK and id:")
     public void loginCourier200Test() {
-        Steps.createCourier(courier);
         courierId = Steps.getIdCourier(courier);
         Response response = Steps.loginCourier(courier);
-        response.then().log().all().assertThat().statusCode(200)
+        response.then().log().all().assertThat().statusCode(SC_OK)
                 .and().body("id", notNullValue());
     }
 
@@ -32,7 +40,7 @@ public class LoginCourierTests {
     public void loginCourierIncorrectLogin() {
         courier.setLogin(NOT_EXIST_LOGIN);
         Response response = Steps.loginCourier(courier);
-        response.then().log().all().assertThat().statusCode(404)
+        response.then().log().all().assertThat().statusCode(SC_NOT_FOUND)
                 .and().body("message", equalTo("Учетная запись не найдена"));
     }
 
@@ -42,7 +50,7 @@ public class LoginCourierTests {
     public void loginCourierIncorrectPassword() {
         courier.setPassword(NOT_EXIST_PASSWORD);
         Response response = Steps.loginCourier(courier);
-        response.then().log().all().assertThat().statusCode(404)
+        response.then().log().all().assertThat().statusCode(SC_NOT_FOUND)
                 .and().body("message", equalTo("Учетная запись не найдена"));
     }
 
@@ -53,7 +61,7 @@ public class LoginCourierTests {
         courier.setLogin(NOT_EXIST_LOGIN);
         courier.setPassword(NOT_EXIST_PASSWORD);
         Response response = Steps.loginCourier(courier);
-        response.then().log().all().assertThat().statusCode(404)
+        response.then().log().all().assertThat().statusCode(SC_NOT_FOUND)
                 .and().body("message", equalTo("Учетная запись не найдена"));
     }
 
@@ -63,7 +71,7 @@ public class LoginCourierTests {
     public void loginCourierWithoutLogin() {
         courier.setLogin("");
         Response response = Steps.loginCourier(courier);
-        response.then().log().all().assertThat().statusCode(400)
+        response.then().log().all().assertThat().statusCode(SC_BAD_REQUEST)
                 .and().body("message", equalTo("Недостаточно данных для входа"));
     }
 
@@ -73,7 +81,7 @@ public class LoginCourierTests {
     public void loginCourierWithoutPassword() {
         courier.setPassword("");
         Response response = Steps.loginCourier(courier);
-        response.then().log().all().assertThat().statusCode(400)
+        response.then().log().all().assertThat().statusCode(SC_BAD_REQUEST)
                 .and().body("message", equalTo("Недостаточно данных для входа"));
     }
 
@@ -84,7 +92,7 @@ public class LoginCourierTests {
         courier.setLogin("");
         courier.setPassword("");
         Response response = Steps.loginCourier(courier);
-        response.then().log().all().assertThat().statusCode(400)
+        response.then().log().all().assertThat().statusCode(SC_BAD_REQUEST)
                 .and().body("message", equalTo("Недостаточно данных для входа"));
     }
 

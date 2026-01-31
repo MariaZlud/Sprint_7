@@ -7,6 +7,7 @@ import io.qameta.allure.junit4.DisplayName;
 import io.restassured.response.Response;
 import org.junit.After;
 import org.junit.Test;
+import static org.apache.http.HttpStatus.*;
 
 import static courier.DataTestCourier.NOT_EXIST_ID_COURIER;
 import static order.DataTestOrder.NOT_EXIST_ORDER;
@@ -33,7 +34,7 @@ public class AcceptOrderTests {
         Steps.createCourier(courier);
         courierId = Steps.getIdCourier(courier);
         response = OrderSteps.acceptOrder(orderId, courierId);
-        response.then().log().all().assertThat().statusCode(200)
+        response.then().log().all().assertThat().statusCode(SC_OK)
                 .and().body("ok", equalTo(true));
     }
 
@@ -50,7 +51,7 @@ public class AcceptOrderTests {
         orderId = String.valueOf(order.getId());
         courierId = NOT_EXIST_ID_COURIER;
         response = OrderSteps.acceptOrder(orderId, courierId);
-        response.then().log().all().assertThat().statusCode(404)
+        response.then().log().all().assertThat().statusCode(SC_NOT_FOUND)
                 .and().body("message", equalTo("Курьера с таким id не существует"));
     }
 
@@ -66,7 +67,7 @@ public class AcceptOrderTests {
         order = orderDeserialization.getOrder();
         orderId = String.valueOf(order.getId());
         response = OrderSteps.acceptOrder(orderId, null);
-        response.then().log().all().assertThat().statusCode(400)
+        response.then().log().all().assertThat().statusCode(SC_BAD_REQUEST)
                 .and().body("message", equalTo("Недостаточно данных для поиска"));
     }
 
@@ -79,7 +80,7 @@ public class AcceptOrderTests {
         Steps.createCourier(courier);
         courierId = Steps.getIdCourier(courier);
         Response response = OrderSteps.acceptOrder(orderId, courierId);
-        response.then().log().all().assertThat().statusCode(404)
+        response.then().log().all().assertThat().statusCode(SC_NOT_FOUND)
                 .and().body("message", equalTo("Заказа с таким id не существует"));
     }
 
@@ -92,7 +93,7 @@ public class AcceptOrderTests {
         Steps.createCourier(courier);
         courierId = Steps.getIdCourier(courier);
         Response response = OrderSteps.acceptOrder(orderId, courierId);
-        response.then().log().all().assertThat().statusCode(400)
+        response.then().log().all().assertThat().statusCode(SC_BAD_REQUEST)
                 .and().body("message", equalTo("Недостаточно данных для поиска"));
     }
 

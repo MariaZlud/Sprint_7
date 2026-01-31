@@ -5,6 +5,7 @@ import io.qameta.allure.junit4.DisplayName;
 import io.restassured.response.Response;
 import org.junit.After;
 import org.junit.Test;
+import static org.apache.http.HttpStatus.*;
 
 import static order.DataTestOrder.NOT_EXIST_ORDER;
 import static org.hamcrest.CoreMatchers.equalTo;
@@ -21,7 +22,7 @@ public class GetOrderByTrackTests {
         Response response = OrderSteps.createOrder(order);
         track = response.then().log().all().extract().path("track").toString();
         response = OrderSteps.getOrderByTrack(track);
-        response.then().assertThat().statusCode(200)
+        response.then().assertThat().statusCode(SC_OK)
                 .and().body("order", notNullValue());
     }
 
@@ -30,7 +31,7 @@ public class GetOrderByTrackTests {
     @Description("Return 400 Bad Request and \"message\":  \"Недостаточно данных для поиска\"")
     public void getOrderByTrackWithoutNumber() {
         Response response = OrderSteps.getOrderByTrackWithoutNumber();
-        response.then().log().all().assertThat().statusCode(400)
+        response.then().log().all().assertThat().statusCode(SC_BAD_REQUEST)
                 .and().body("message", equalTo("Недостаточно данных для поиска"));
     }
 
@@ -40,7 +41,7 @@ public class GetOrderByTrackTests {
     public void getOrderByTrackWithNotExistNumber() {
         track = NOT_EXIST_ORDER;
         Response response = OrderSteps.getOrderByTrack(track);
-        response.then().log().all().assertThat().statusCode(404)
+        response.then().log().all().assertThat().statusCode(SC_NOT_FOUND)
                 .and().body("message", equalTo("Заказ не найден"));
     }
 
